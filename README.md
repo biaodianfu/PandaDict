@@ -58,7 +58,7 @@ PandaDict 是一个本地优先的多词典桌面阅读器。它内置 Rust 实�
 
 ### 直接使用
 
-从 [GitHub Releases](https://github.com/biaodianfu/PandaDict/releases/latest) 下载 `pandadict-setup.exe` 并运行。安装器写入当前用户目录，不需要管理员权限；也可以直接运行仓库中的 [dist/pandadict-app.exe](dist/pandadict-app.exe)。
+下载 [pandadict-setup.exe](dist/pandadict-setup.exe) 并运行。安装器写入当前用户目录，不需要管理员权限；也可以直接运行仓库中的 [dist/pandadict-app.exe](dist/pandadict-app.exe)。
 
 桌面端需要 **WebView2 Runtime**（Windows 11 默认提供，Windows 10 可通过系统更新安装）。首次启动后进入“设置”，添加存放 `.mdx` / `.mdd` 的目录并启用想看的词典。
 
