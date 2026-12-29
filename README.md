@@ -363,6 +363,7 @@ PandaDict/
 ├── Cargo.toml / Cargo.lock
 ├── build.rs                              # 校验安装器内嵌的 dist 产物
 ├── README.md
+├── .github/workflows/release.yml         # GitHub Actions 自动测试、构建与发布
 ├── src/
 │   ├── lib.rs / map.rs / ordered.rs / entry.rs / iter.rs / error.rs / traits.rs / algo.rs
 │   ├── bin/pandadict.rs                 # 命令行前端
@@ -453,6 +454,26 @@ cargo build --release -p pandadict-setup       :: target\release\pandadict-setup
 ```
 
 `dist/` 的当前文件清单、CLI / GUI 用法和安装参数见 [dist/README.md](dist/README.md)。`pandadict-setup.exe` 不会自动重新打包，更新 GUI 或 CLI 后需要按上述顺序重建。
+
+### GitHub Actions 自动发布
+
+仓库已配置 [.github/workflows/release.yml](.github/workflows/release.yml)：
+
+- 推送形如 `v0.1.1` 的版本标签时，工作流会在 `windows-latest` 上运行完整的质量门，构建桌面端、CLI、示例和安装器。
+- 构建成功后自动创建（或更新）对应的 GitHub Release，并上传 `pandadict-setup.exe`、`pandadict-app.exe`、`pandadict.exe` 与 `SHA256SUMS.txt`。
+- 也可以在 GitHub Actions 页面手动运行 **Build Windows release** 工作流；手动运行只生成可下载的 workflow artifact，不创建 Release。
+- 工作流会检查标签版本与 Cargo/Tauri 版本是否一致；发布新版本前先同步更新这些版本号。
+
+发布新版本的推荐流程：
+
+```bash
+# 先同步更新 Cargo.toml、crates/pandadict-app/Cargo.toml、
+# crates/pandadict-setup/Cargo.toml 和 crates/pandadict-app/tauri.conf.json 的版本号
+git tag -a v0.1.1 -m "PandaDict 0.1.1"
+git push origin v0.1.1
+```
+
+推送标签后不需要本地构建，也不需要额外配置 token；工作流使用 GitHub 自动提供的 `GITHUB_TOKEN`。当前构建未做代码签名，首次运行时 Windows SmartScreen 可能弹出提示。
 
 ## 安全与已知限制
 

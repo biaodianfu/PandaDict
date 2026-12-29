@@ -643,39 +643,54 @@ fn rank_prefix_suggestions(
         }
     }
 
-    let mut ranked: Vec<(bool, String, usize, usize, u8, usize, usize, usize)> = groups
+    let mut ranked: Vec<RankedSuggestion> = groups
         .into_iter()
         .map(|(key, group)| {
             let display = suggestion_display(&group.variants);
-            let exact = !prefix_key.is_empty() && key == prefix_key;
-            (
-                exact,
-                display.clone(),
-                group.dictionaries.len(),
-                display.split_whitespace().count(),
-                suggestion_case_style(&display),
-                suggestion_punctuation(&display),
-                key.chars().count(),
-                group.first_dictionary,
-            )
+            let word_count = display.split_whitespace().count();
+            let case_style = suggestion_case_style(&display);
+            let punctuation = suggestion_punctuation(&display);
+            RankedSuggestion {
+                exact: !prefix_key.is_empty() && key == prefix_key,
+                display,
+                dictionary_count: group.dictionaries.len(),
+                word_count,
+                case_style,
+                punctuation,
+                key_len: key.chars().count(),
+                first_dictionary: group.first_dictionary,
+            }
         })
         .collect();
     ranked.sort_by(|a, b| {
-        b.0.cmp(&a.0)
-            .then_with(|| b.2.cmp(&a.2))
-            .then_with(|| a.3.cmp(&b.3))
-            .then_with(|| a.4.cmp(&b.4))
-            .then_with(|| a.5.cmp(&b.5))
-            .then_with(|| a.6.cmp(&b.6))
-            .then_with(|| a.7.cmp(&b.7))
-            .then_with(|| a.1.to_lowercase().cmp(&b.1.to_lowercase()))
-            .then_with(|| a.1.cmp(&b.1))
+        b.exact
+            .cmp(&a.exact)
+            .then_with(|| b.dictionary_count.cmp(&a.dictionary_count))
+            .then_with(|| a.word_count.cmp(&b.word_count))
+            .then_with(|| a.case_style.cmp(&b.case_style))
+            .then_with(|| a.punctuation.cmp(&b.punctuation))
+            .then_with(|| a.key_len.cmp(&b.key_len))
+            .then_with(|| a.first_dictionary.cmp(&b.first_dictionary))
+            .then_with(|| a.display.to_lowercase().cmp(&b.display.to_lowercase()))
+            .then_with(|| a.display.cmp(&b.display))
     });
     ranked
         .into_iter()
         .take(limit)
-        .map(|(_, display, ..)| display)
+        .map(|item| item.display)
         .collect()
+}
+
+/// 联想候选的排序键；字段顺序与 `rank_prefix_suggestions` 的排序规则对应。
+struct RankedSuggestion {
+    exact: bool,
+    display: String,
+    dictionary_count: usize,
+    word_count: usize,
+    case_style: u8,
+    punctuation: usize,
+    key_len: usize,
+    first_dictionary: usize,
 }
 
 /// 递归收集目录下所有 `.mdx` 文件。
@@ -840,8 +855,14 @@ mod tests {
             rank_prefix_suggestions("flower", &candidates, 2),
             vec!["flower", "flower arranging"]
         );
-        assert!(rank_prefix_suggestions("", &candidates, 8).is_empty());
-        assert!(rank_prefix_suggestions("flower", &candidates, 0).is_empty());
+        assert_eq!(
+            rank_prefix_suggestions("", &candidates, 8),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            rank_prefix_suggestions("flower", &candidates, 0),
+            Vec::<String>::new()
+        );
     }
 
     #[test]

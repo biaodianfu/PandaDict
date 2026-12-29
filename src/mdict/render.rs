@@ -498,6 +498,7 @@ fn attr_value<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
 }
 
 /// 解码常见 HTML 实体。
+#[must_use]
 pub fn decode_entities(s: &str) -> String {
     if !s.contains('&') {
         return s.to_owned();
