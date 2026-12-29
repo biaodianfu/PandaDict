@@ -10,7 +10,9 @@ const UI_DIR = path.join(CRATE_DIR, 'ui');
 const JS_DIR = path.join(UI_DIR, 'js');
 const MAIN_PATH = path.join(UI_DIR, 'main.js');
 
-const read = (file) => fs.readFileSync(file, 'utf8');
+// Git for Windows runners may check out CRLF. Static assertions look for exact
+// source snippets, including newlines, so normalize line endings on read.
+const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
 const rel = (file) => path.relative(CRATE_DIR, file).split(path.sep).join('/');
 
 function listJsFiles(dir) {
