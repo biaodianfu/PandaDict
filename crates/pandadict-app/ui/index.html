@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>熊猫词典 · PandaDict</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 自定义标题栏：拖动区 + 窗口控制按钮 -->
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="titlebar-left">
+      <div class="logo"></div>
+      <span class="title-text">熊猫词典</span>
+      <span class="title-version">PandaDict 0.1.0</span>
+    </div>
+    <div class="titlebar-right">
+      <button class="window-btn" id="win-min" data-act="min" title="最小化" aria-label="最小化">
+        <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+          <line x1="1" y1="7" x2="13" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button class="window-btn" id="win-max" data-act="max" title="最大化" aria-label="最大化">
+        <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </button>
+      <button class="window-btn close" id="win-close" data-act="close" title="关闭" aria-label="关闭">
+        <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true">
+          <line x1="3" y1="3" x2="11" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          <line x1="11" y1="3" x2="3" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧 60px 图标导航 -->
+    <nav class="sidebar">
+      <button class="nav-btn active" data-page="search" title="查询" aria-label="查询" aria-current="page">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button class="nav-btn" data-page="settings" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- 主区域 -->
+    <main class="main">
+      <!-- 查询页 -->
+      <section class="page page-search active" data-page="search">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" type="text" placeholder="输入要查询的英文单词，按回车搜索…"
+            autocomplete="off" spellcheck="false" role="combobox" aria-label="查询单词"
+            aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" />
+          <button class="search-btn" id="search-btn">查询</button>
+        </div>
+        <div class="suggestions" id="suggestions" role="listbox" aria-label="词头建议"></div>
+        <div class="results" id="results" aria-live="polite">
+          <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <div class="empty-title">熊猫词典</div>
+            <div class="empty-desc">在左侧选择「设置」可更换词典目录；当前默认扫描 <code id="current-root">…</code></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 设置页 -->
+      <section class="page page-settings" data-page="settings">
+        <div class="settings-header">
+          <h1>设置</h1>
+          <p class="muted">管理词典目录、查看各词典的可用状态</p>
+        </div>
+        <div id="settings-status" class="settings-status" role="status" aria-live="polite"></div>
+
+        <div class="card scan-dir-card">
+          <div class="scan-dir-header">
+            <div>
+              <h2>扫描目录</h2>
+              <p class="muted">配置 MDict 词典文件的存放位置，支持多个目录</p>
+            </div>
+            <button class="btn-outline" id="add-root-btn" title="在本机选择并添加词典目录">添加目录</button>
+          </div>
+          <div id="root-list" class="root-list"></div>
+          <div class="scan-dir-footer">
+            <span class="muted">提示：将递归扫描所选目录及子目录中的 .mdx／.mdd 词典文件</span>
+            <button class="btn-primary" id="rescan-btn" type="button">开始扫描</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>词典列表</h2>
+          <p class="muted">可启用/关闭各词典；拖动左侧手柄，或聚焦手柄后按 ↑/↓ 调整查询输出的顺序</p>
+          <div id="dict-list" class="dict-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>关于</h2>
+          <p class="muted">PandaDict · Tauri 2 · WebView2 · 数据层复用 panda-dict 库的 Dict / OrderedDict 泛型字典</p>
+          <p class="muted">MDX 解析支持 1.x / 2.x、zlib / LZO1X 压缩与 Encrypted=2 索引混淆；词条内容按安全白名单净化后渲染。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

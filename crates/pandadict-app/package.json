@@ -1,0 +1,9 @@
+{
+  "name": "pandadict-app-ui",
+  "private": true,
+  "type": "module",
+  "description": "PandaDict 桌面端前端（原生 ES Module，无打包器/运行时依赖）。Node 只用于 node:test 纯函数与静态检查。",
+  "scripts": {
+    "test": "node --test tests-js/*.test.mjs"
+  }
+}

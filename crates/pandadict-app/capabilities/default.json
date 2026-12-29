@@ -1,0 +1,14 @@
+{
+  "identifier": "default",
+  "description": "最小权限（仅 main 窗口）：窗口控制（最小化/最大化/还原/关闭/拖动/查询最大化状态）与目录选择（仅 open）。list_dicts / lookup / suggest / list_roots / add_root / remove_root / rescan_dicts / is_scanning / set_dict_enabled / reorder_dicts 等是应用自定义命令，不需要额外 ACL 权限。",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:window:allow-minimize",
+    "core:window:allow-maximize",
+    "core:window:allow-unmaximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-start-dragging",
+    "dialog:allow-open"
+  ]
+}

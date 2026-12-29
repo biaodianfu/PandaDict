@@ -1,0 +1,208 @@
+
+:host{
+  --pd-font-sans:"Segoe UI Variable Text","Segoe UI","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  display:block;font-size:15px;line-height:1.72;color:inherit;
+  /* 仅作“词典完全没有指定字体”时的继承兜底；词典自己的 html/body 根字体
+     由 typography.js 转写到 host.style，元素级字体继续由词典 CSS 决定。 */
+  font-family:var(--pd-font-sans);
+  font-kerning:normal;font-optical-sizing:auto;letter-spacing:.003em;
+  text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
+}
+/* 音标只统一字重/字距；字体仍尊重词典 CSS 或 host 的默认字体。 */
+.phon,.phon-gb,.phon-us,.pron,.type_uk,.type_us{font-weight:450;letter-spacing:.01em;}
+
+/* 例句中文：默认隐藏，点击例句或释义标题切换显示 */
+.collins_en_cn.example li p.collins-cn{display:none;}
+.collins_en_cn.example.panda-show-cn li p.collins-cn{display:block;}
+.collins_en_cn.example li.show_cn p.collins-cn{display:block;}
+.collins_en_cn.example .caption{cursor:pointer;}
+.collins_en_cn.example li p:first-child{cursor:pointer;}
+.collins_en_cn.example li p:first-child:hover{text-decoration:underline;}
+.collins_en_cn.example .caption:hover{background:#eef4ee;}
+
+/* 语法/搭配/Trends 等 addon 模块：默认折叠（.folded），点击标题展开 */
+.gInfoContent{height:auto!important;}
+.folded .gInfoContent{height:0!important;overflow:hidden!important;}
+.gInfoContent .gInfoContainer{position:static!important;}
+.collins_en_cn.trend .trendContent{height:auto!important;}
+.collins_en_cn.trend.folded .trendContent{height:0!important;overflow:hidden!important;}
+.collins_en_cn.trend .trendContainer{position:static!important;height:auto!important;}
+.collins_en_cn.trend .trendChart{height:200px;}
+.collins_en_cn>.caption{cursor:pointer;}
+.grammarInfo>.caption{cursor:pointer;position:relative;}
+.cc_addon_foldButton{cursor:pointer!important;display:inline-block!important;width:1.4em;text-align:center;font-weight:bold;color:#2C9A6F;}
+.cc_addon_foldButton .vline,.cc_addon_foldButton .hline{display:none;}
+.cc_addon_foldButton:before{content:'▸';}
+.collins_en_cn:not(.folded)>.caption .cc_addon_foldButton:before{content:'▾';}
+.note.type-quotation>.quotation-caption{cursor:pointer;user-select:none;}
+.note.type-quotation>.quotation-caption::before{content:'▸';display:inline-block;margin-right:.35em;font-size:.9em;}
+.note.type-quotation:not(.pd-quotation-folded)>.quotation-caption::before{content:'▾';}
+.note.type-quotation.pd-quotation-folded>.quotation{display:none!important;}
+
+/* 发音：.tts_button 用词典自带 icomoon 字体渲染 U+EA27 喇叭（词典 CSS 只给了
+   content 没给字体，此处补 font-family；自带 !important 以压过 .collinsbody 前缀）。
+   颜色/字号也要 !important：词典的 `.collinsbody .tts_button{color:hsl(0,0%,55%)}`
+   特异性更高，会把 12px 细线喇叭压成 55% 灰，视觉上几乎不可见。 */
+.tts_button{display:inline-block!important;margin-left:5px;cursor:pointer;font-size:16px!important;line-height:1;vertical-align:middle!important;}
+.tts_button{color:#E85C41!important;}
+.tts_button:hover{color:#C0392B!important;}
+/* 播放图标不用字体字形：U+EA27 只有柯林斯自带的 icomoon 才有，其余 13 部词典
+   渲染出来就是豆腐块（实测：Segoe UI Symbol 也不含该码位）。统一用内联 SVG，
+   不依赖任何字体。 */
+.tts_button:before{content:""!important;display:inline-block!important;width:15px!important;height:15px!important;padding:0!important;margin:0!important;vertical-align:middle!important;line-height:1!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E85C41'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat!important;}
+.icon-speak-uk,.icon-speak-us,.icon-speak-form{color:inherit;cursor:pointer;}
+a[href^="sound://"]{cursor:pointer;text-decoration:none;}
+/* 词典发音按钮多为 <img>（如 Vocabulary.com 的 p.png 200×200），
+   按原始尺寸显示会撑爆词头行：统一收敛为 16px 行内小图标。
+   后端只把明确的发音 handler/class（含 play/sound/pron/speak、v0r.v）标记成
+   `data-pd-pronounce`；图片收起/放大等交互是 `data-pd-dict-action`，v0r.x 等
+   普通 vocab 命令是 `data-pd-vocab-click`，都不在这里缩小，避免误伤插图。 */
+img[data-pd-pronounce]{width:16px!important;height:16px!important;vertical-align:middle!important;cursor:pointer;}
+[data-pd-dict-action]{cursor:pointer;}
+/* LDOCE6 toggleImg(this)：点击插图在 4em 缩略与完整高度间切换。 */
+img[data-pd-dict-action="toggle-image"].pd-img-expanded{max-height:none!important;max-width:100%!important;height:auto!important;width:auto!important;}
+
+/* OALD9 `pos` 的 toggle_infl(this) 原来靠内联事件属性选择器画展开箭头；
+   现在该属性被安全改写为 data-pd-dict-action，补上同样的箭头。 */
+pos[data-pd-dict-action="toggle-infl"]:after{content:'\25BE';font-weight:300;font-size:68%;line-height:.9em;position:relative;top:.135em;left:.1em;}
+pos[data-pd-dict-action="toggle-infl"].Clicked:after{content:'\25B4';font-weight:300;font-size:68%;line-height:.9em;position:relative;top:.1em;left:.1em;}
+dr-g pos[data-pd-dict-action="toggle-infl"]:after,und pos[data-pd-dict-action="toggle-infl"]:after{content:'';}
+
+/* Collins：与原版切换版 CSS 一致，释义中文（非 cn_before）默认隐藏；
+   cn_before 始终隐藏以免同一释义中文出现两遍。点击每个释义块标题里由
+   interactions.js 注入的「中」按钮移除/加回 .pd-def-cn-off 来显示/隐藏。 */
+.collins_en_cn .def_cn:not(.cn_before),.note .def_cn:not(.cn_before){display:inline;}
+.collins_en_cn.pd-def-cn-off .def_cn:not(.cn_before){display:none!important;}
+.pd-def-cn-toggle{display:inline-block;margin:0 2px 0 .35em;padding:0 .36em;border:1px solid #9ab;border-radius:3px;background:#f2f7fb;color:#2c5a78;font:inherit;font-size:.78em;line-height:1.35;cursor:pointer;vertical-align:baseline;}
+.pd-def-cn-toggle:hover{background:#e2eef7;}
+.pd-def-cn-toggle[aria-pressed="false"]{opacity:.55;}
+
+/* 词典插图点击放大弹层（image-preview.js 按需创建，仅使用词典自带 data: / blob: 图片）。
+   只放大图片，不再用黑色遮罩压暗整页；透明全屏层只负责接住“点击空白关闭”。
+   词典自己的 img 规则仍在同一 Shadow DOM 里，必须显式覆盖尺寸/边框/外边距。 */
+.pd-image-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:transparent;cursor:zoom-out;user-select:none;-webkit-user-select:none;}
+.pd-image-overlay img{display:block!important;width:auto!important;height:auto!important;max-width:96vw!important;max-height:90vh!important;object-fit:contain!important;background:#fff!important;box-shadow:0 4px 24px rgba(0,0,0,.32)!important;border:0!important;border-radius:6px!important;margin:0!important;padding:0!important;opacity:1!important;filter:none!important;transform:none!important;cursor:zoom-out;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important;}
+.pd-zoomable,.pd-zoomable img{cursor:zoom-in!important;user-select:none;-webkit-user-drag:none;}
+
+/* 相关词跳转：:where() 让这些兜底规则保持零特异性，
+   不能盖过词典自己为词性块、导航等链接设定的颜色。 */
+:where(a[href^="entry://"]){color:#2E8AE6;cursor:pointer;text-decoration:none;}
+:where(a[href^="entry://"]:hover){text-decoration:underline;}
+
+/* CDEPE（剑桥高阶 V2024.10.2）：保留其自定义容器后，补上被原脚本管理的显示状态。 */
+.cdepe amp-accordion{display:block;}
+.cdepe.pd-cdepe-zh-off .zh{display:none!important;}
+.cdepe .dexamp .egsource,.cdepe .lbb>.dsource{display:none!important;}
+
+/* 资源解析会把相对 src 内联成 data: URL，原词典按 src 路径书写的尺寸/对齐规则
+   会失配。data-orig-src 保存了原始引用，这里只恢复各词典原有的那几条规则。 */
+img[data-orig-src*="spkr_r"],img[data-orig-src*="spkr_b"]{max-height:1em;width:auto;margin-bottom:-3px;margin-right:2px;}
+img[data-orig-src*="spkr_g"]{max-height:.7em;width:auto;margin-bottom:0;margin-right:2px;}
+img[data-orig-src*="/us.png"],img[data-orig-src*="/gb.png"],img[data-orig-src*="/exa.png"]{vertical-align:-2px;}
+img[data-orig-src*="/us.png"],img[data-orig-src*="/gb.png"]{margin:0 -.3em;}
+img[data-orig-src*="_pron"]{border:none;outline:none;padding:0;width:24px;height:24px;margin-bottom:-3px;}
+
+/* OALDPE：导航/配置图标的脚本已去除；点击当前导航项或 O10 图标切换中文。 */
+.oaldpe.pd-oaldpe-zh-off chn{display:none!important;}
+
+/* OALD9：Collocations 词语搭配默认折叠（原版直接展开），点击标签展开/收起。 */
+unbox.pd-unbox-collapsible::before{cursor:pointer;user-select:none;}
+unbox.pd-unbox-collapsible.pd-unbox-folded>*{display:none!important;}
+unbox.pd-unbox-collapsible.pd-unbox-folded{padding-bottom:.6em!important;}
+unbox.pd-unbox-collapsible[type="colloc"]::before{content:'▸ Collocations 词语搭配';}
+unbox.pd-unbox-collapsible[type="colloc"]:not(.pd-unbox-folded)::before{content:'▾ Collocations 词语搭配';}
+
+/* LASD5：ColloBox（COLLOCATIONS）默认折叠；原版始终展开，无折叠脚本。 */
+collobox.pd-collobox-collapsible>.heading{cursor:pointer;user-select:none;}
+collobox.pd-collobox-collapsible>.heading::before{content:'▸ ';display:inline-block;}
+collobox.pd-collobox-collapsible:not(.pd-collobox-folded)>.heading::before{content:'▾ ';}
+collobox.pd-collobox-folded>:not(.heading){display:none!important;}
+
+/* Chambers 11：主要义项全部展开；`• • •` 是派生词条区域的折叠开关。 */
+font.pd-chambers-more-toggle{display:inline-block;padding:1px 7px;border-radius:999px;background:#eef1f4;cursor:pointer;user-select:none;}
+font.pd-chambers-more-toggle::after{content:' ▸';display:inline-block;}
+font.pd-chambers-more-toggle.pd-chambers-open::after{content:' ▾';}
+.pd-chambers-more{display:block;}
+
+/* LDOCE6：词条尾部 COLLOCATIONS 蓝底模块默认折叠，只保留标题栏与箭头。 */
+.collobox.pd-collobox-collapsible>.heading{cursor:pointer;user-select:none;}
+.collobox.pd-collobox-collapsible>.heading:first-child::before{content:'▸ ';display:inline-block;}
+.collobox.pd-collobox-collapsible:not(.pd-collobox-folded)>.heading:first-child::before{content:'▾ ';}
+.collobox.pd-collobox-collapsible.pd-collobox-folded>:not(.heading){display:none!important;}
+
+/* 剑桥第3版：原包在 "See pictures" 后直接放两张 500×500 原图。
+   改为小缩略图并排显示，点击缩略图由通用预览层打开原尺寸大图。 */
+.pd-cam4-see-pictures{display:block;margin:12px 0 6px!important;cursor:default;user-select:none;}
+.pd-cam4-pictures{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0 0 14px;}
+.pd-cam4-picture{display:block!important;width:140px!important;height:140px!important;max-width:100%!important;object-fit:contain!important;box-sizing:border-box!important;margin:0!important;padding:2px!important;border:1px solid #d4e1e8!important;border-radius:8px!important;background:#fff!important;box-shadow:0 1px 4px rgba(15,50,70,.12)!important;cursor:zoom-in!important;}
+.pd-cam4-picture:hover{border-color:#2c9a6f!important;box-shadow:0 2px 8px rgba(44,154,111,.2)!important;}
+
+/* 新牛津英汉双解：WFL 排名/频率是原版可点击展开的控件。 */
+.ODECN ranks ri{cursor:pointer;user-select:none;}
+.ODECN ranks dp{cursor:pointer;}
+
+/* American Heritage 英汉双解：默认仅英文，点击英文或 trans 按钮显示中文。 */
+.ahd3e_switch_lang{cursor:pointer;}
+.ahd3e_show_all{border-radius:3px;}
+.ahd3e_show_all:focus-visible,.ahd3e_switch_lang:focus-visible{outline:2px solid #2c9a6f;outline-offset:2px;}
+
+/* Thesaurus.com：顶部导航原为 <em>noun</em><strong>释义</strong>，无空白字符，
+   原站哈希类的间距样式又未随包提供；补上词性与释义之间的间隔。 */
+.thes #tabbed-nav > ul > li > a > em{margin-right:.38em;}
+
+/* 21世纪英汉汉英双向词典：旧式 <font color> 平铺 HTML 的现代排版。 */
+:host(.pd-century21) font.pd-21c-headword{display:inline-block;margin:0 0 3px;padding:0;color:#cf3d32!important;font-size:31px!important;font-weight:750!important;line-height:1.22!important;letter-spacing:-.015em!important;}
+:host(.pd-century21) font.pd-21c-pron{display:inline-block;margin:0 0 5px;color:#ae5c2b!important;font-size:14.5px!important;font-weight:500!important;line-height:1.45!important;letter-spacing:.015em!important;}
+:host(.pd-century21) font.pd-21c-pos{display:inline-block;margin:13px 0 5px;padding:2px 10px 3px;color:#087783!important;background:#e7f5f6!important;border-radius:5px;font-size:14px!important;font-weight:700!important;line-height:1.45!important;letter-spacing:.05em!important;}
+:host(.pd-century21) font.pd-21c-sense{display:inline-block;margin:6px 0 0;color:#164b84!important;font-size:15.5px!important;font-weight:650!important;line-height:1.62!important;}
+:host(.pd-century21) font.pd-21c-example{display:inline-block;margin:0 0 0 1.45em;color:#54418f!important;font-size:14.5px!important;font-weight:450!important;line-height:1.68!important;}
+:host(.pd-century21) font.pd-21c-sentence{display:inline-block;margin:1px 0 1px 1.45em;color:#9f276d!important;font-size:14.4px!important;font-weight:450!important;line-height:1.65!important;}
+:host(.pd-century21) font.pd-21c-note{display:inline-block;margin:0 0 1px 1.45em;color:#55798f!important;font-size:13.3px!important;font-weight:450!important;line-height:1.55!important;}
+:host(.pd-century21) font.pd-21c-related{display:inline-block;margin:1px 0 1px 1.45em;color:#95570b!important;font-size:14.3px!important;font-weight:500!important;line-height:1.64!important;}
+:host(.pd-century21) font.pd-21c-gloss{display:inline-block;margin:0 0 1px 1.45em;color:#473989!important;font-size:14.3px!important;font-weight:450!important;line-height:1.62!important;}
+:host(.pd-century21) font.pd-21c-trans{display:inline-block;margin:1px 0 1px 1.45em;color:#28667d!important;font-size:14.3px!important;line-height:1.64!important;}
+:host(.pd-century21) font.pd-21c-idiom{display:inline-block;margin:0 0 1px 1.45em;color:#286b87!important;font-size:14.3px!important;line-height:1.64!important;}
+:host(.pd-century21) font.pd-21c-form{display:inline-block;margin:0 0 2px 1.45em;color:#6d4292!important;font-size:14.2px!important;line-height:1.58!important;}
+:host(.pd-century21) font.pd-21c-accent-title{display:inline-block;margin:12px 0 3px;padding-left:8px;border-left:3px solid #e7a15f;color:#98501d!important;font-size:13.5px!important;font-weight:700!important;line-height:1.5!important;letter-spacing:.03em!important;}
+
+/* COCA Frequency 60000：相对定位的细分词频表本来就在对应词性行的文档流下方；
+   原 top:.3em 的相对下移会压到下一词性的顶部。仅覆盖流式表格，TLD 的绝对定位
+   浮层需要保留并动态设置 top（由 coca.js 按当前词频行计算）。 */
+.coca > .table.pd-coca-flow{top:0!important;}
+
+/* FreeDictionary-Idioms：原 CSS 的例句圆点用 -23.5px 负边距悬在正文左侧，
+   但 .ds-list 没有左缩进、.ds-single 只有部分缩进，且有些来源的释义直接写在
+   section 里，导致义项、例句和圆点各靠不同的左边线。这里统一各来源章节的
+   内容缩进，让标题通过等宽负边距仍贴左；例句圆点改为占据正文左侧的悬挂槽，
+   圆点与示例文字都不再越过义项正文的左边线。 */
+#Definition .ds-list{margin-left:1em;letter-spacing:.65px;}
+#MainTxt #Definition > section{padding-left:1em;}
+#MainTxt #Definition > section > h2{margin-left:-.833333em;}
+#MainTxt #Definition > section .ds-list,
+#MainTxt #Definition > section .ds-single{margin-left:0;letter-spacing:.65px;}
+#MainTxt #Definition > section .illustration::before{
+  content:"❍";
+  display:inline-block;
+  width:1.5em;
+  margin-left:-1.5em;
+  text-align:center;
+}
+
+/* Vocabulary.com：USAGE EXAMPLES 的本地例句来源筛选与逐条翻页页码。 */
+.pd-usage-status{display:inline-block;margin:.2em 0 .2em .65em;font-size:85%;line-height:1.5;color:#666;vertical-align:middle;}
+.pd-usage-status:empty{display:none;}
+#vUi .q .e[aria-disabled="true"]{opacity:.42;cursor:default;}
+
+/* 牛津高阶英汉双解词典（第10版）V3：Verb Forms 本是两列表格，但词典 CSS
+   把 tr.verb_form / td.verb_form / td.verb_phons 都设成 display:block，
+   导致每个词形、英音、美音被拆成三行。只在折叠块展开时恢复表格行列，
+   词形说明与英/美音标同行显示；折叠状态下仍由原 CSS 的 display:none 隐藏。 */
+#entryContent.oald .is-active table.verb_forms_table{display:table;width:auto;border-collapse:collapse;border-spacing:0;}
+#entryContent.oald .is-active table.verb_forms_table tbody{display:table-row-group;}
+#entryContent.oald .is-active table.verb_forms_table tr.verb_form{display:table-row;margin:0;}
+#entryContent.oald .is-active table.verb_forms_table tr.verb_form td.verb_form,
+#entryContent.oald .is-active table.verb_forms_table tr.verb_form td.verb_phons{display:table-cell;vertical-align:top;}
+#entryContent.oald .is-active table.verb_forms_table .verb_phons .phonetics{display:inline;}
+#entryContent.oald .is-active table.verb_forms_table .verb_phons .phons_br,
+#entryContent.oald .is-active table.verb_forms_table .verb_phons .phons_n_am{display:inline-block;vertical-align:middle;margin:0 0 0 .35em;}
+#entryContent.oald .is-active table.verb_forms_table .verb_phons .phons_br:first-child{margin-left:0;}

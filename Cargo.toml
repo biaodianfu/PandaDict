@@ -1,0 +1,61 @@
+[package]
+name = "panda-dict"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "一个零依赖、泛型、内存安全的 Rust 字典（键值对）数据结构库"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["dictionary", "map", "hash-map", "generic", "data-structure"]
+categories = ["data-structures"]
+exclude = ["/crates", "/dist"]
+
+[workspace]
+# GUI、安装器与发布校验都在独立 crate 中，核心库不依赖 dist/。
+members = ["crates/pandadict-app", "crates/pandadict-setup"]
+
+[dependencies]
+# 注意：库本身零依赖。以下依赖都在 feature 下按需引入，
+# 默认构建（`cargo build`）不会拉取任何外部 crate。
+# MDict(.mdx) 解析需要解压支持：flate2 负责 zlib，LZO1X 为库内实现。
+flate2 = { version = "1", optional = true, default-features = false, features = [
+    "rust_backend",
+] }
+# MDict 的 GBK/GB18030、Big5、Shift_JIS、EUC-JP 等旧编码由 encoding_rs 解码。
+encoding_rs = { version = "0.8", optional = true, default-features = false, features = [
+    "alloc",
+] }
+# 折叠查词：NFKD 分解并去掉组合变音符号。
+unicode-normalization = { version = "0.1", optional = true, default-features = false }
+
+[features]
+default = []
+# MDict 词典解析（.mdx）。仅引入解析所需依赖，不引入 GUI。
+mdict = ["dep:flate2", "dep:encoding_rs", "dep:unicode-normalization"]
+
+[[bin]]
+name = "pandadict"
+path = "src/bin/pandadict.rs"
+
+[[example]]
+name = "basic_usage"
+path = "examples/basic_usage.rs"
+
+[[example]]
+name = "word_frequency"
+path = "examples/word_frequency.rs"
+
+[[example]]
+name = "custom_key_and_generics"
+path = "examples/custom_key_and_generics.rs"
+
+[[example]]
+name = "mdict_query"
+path = "examples/mdict_query.rs"
+required-features = ["mdict"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+# 去掉符号表：可执行体积从约 1.2 MB 降到 400 KB 量级
+strip = true

@@ -1,0 +1,11 @@
+/target
+
+# 一次性诊断输出与本地工具草稿（不属于源码或发布产物）
+/.design/
+/.workbuddy/
+/.test/
+/.tmp-*
+*.log
+
+# Tauri CLI 生成的编辑器 schema（构建时按需重新生成）
+/crates/pandadict-app/gen/
